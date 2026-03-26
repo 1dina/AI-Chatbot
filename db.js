@@ -82,11 +82,21 @@ class ConversationDB {
 
     // Generate title from first message
     static generateTitle(messages) {
-        if (messages.length === 0) return 'New Chat';
+        if (!messages || messages.length === 0) return 'New Chat';
         const firstUserMessage = messages.find(m => m.role === 'user');
         if (!firstUserMessage) return 'New Chat';
-        const text = firstUserMessage.content.substring(0, 50);
-        return text.length > 50 ? text + '...' : text;
+        
+        let fullText = '';
+        if (typeof firstUserMessage.content === 'string') {
+            fullText = firstUserMessage.content;
+        } else if (Array.isArray(firstUserMessage.content)) {
+            const textObj = firstUserMessage.content.find(c => c.type === 'text');
+            fullText = textObj ? textObj.text : 'Image Attachment';
+        }
+        
+        if (!fullText) return 'New Chat';
+        const safeText = fullText.trim();
+        return safeText.length > 50 ? safeText.substring(0, 50) + '...' : safeText;
     }
 
     // Clear all conversations (for testing)
